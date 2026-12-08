@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { sitePath } from "../../lib/site-path";
 
 test("changes one segment independently, uses shared histogram bins, and restores its URL", async ({ page }) => {
-  await page.goto("/compare/");
+  await page.goto(sitePath("/compare/"));
   const a = page.getByRole("region", { name: "Segment A settings" });
   const b = page.getByRole("region", { name: "Segment B settings" });
   await expect(a.getByRole("heading")).toHaveText("Bengaluru");
@@ -13,7 +14,7 @@ test("changes one segment independently, uses shared histogram bins, and restore
   await filters.getByRole("button", { name: "Close" }).click();
   await expect(a.getByRole("heading")).toHaveText("All postings");
   await expect(b.getByText(/matching postings/)).toHaveText(initialB);
-  await expect(page).toHaveURL(/\/compare\/\?v=1&state=/);
+  await expect(page).toHaveURL((url) => url.pathname === sitePath("/compare/") && url.searchParams.has("state"));
   await page.reload();
   await expect(a.getByRole("heading")).toHaveText("All postings");
   await expect(b.getByRole("heading")).toHaveText("Hyderabad");

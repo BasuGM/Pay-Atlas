@@ -6,6 +6,7 @@ import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import type { EChartsType } from "echarts/core";
 import { saveBlob, saveCsv } from "@/lib/downloads";
 import type { Figure } from "@/lib/figures";
+import { sitePath } from "@/lib/site-path";
 import { LICENCE_URL, SOURCE_URL } from "@/lib/source";
 import { DialogPanel } from "./ui/dialog";
 
@@ -105,7 +106,7 @@ export function Grapher({ figure, onSelect, view, onView, shareUrl, exploreLink,
   }, []);
 
   async function share() {
-    const value = new URL(shareUrl, window.location.origin).href;
+    const value = new URL(sitePath(shareUrl), window.location.origin).href;
     try {
       await navigator.clipboard.writeText(value);
       setCopyField("");

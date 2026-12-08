@@ -11,6 +11,7 @@ import { dimensionLabel, dimensions, type Dimension } from "@/lib/dimensions";
 import { saveCsv } from "@/lib/downloads";
 import { emptyFilters, filterPostings, type Filters } from "@/lib/filters";
 import { count, inr } from "@/lib/format";
+import { sitePath } from "@/lib/site-path";
 import { columns, CSV_FILE, type Posting, type SourceColumn } from "@/lib/source";
 import { DatasetState } from "./dataset-state";
 import { FilterChips, FilterFields, filterSummary } from "./filters";
@@ -164,7 +165,7 @@ export function DataBrowser() {
     <section id="postings" className="data-postings" aria-labelledby="postings-heading">
       <div className="data-heading">
         <div><h2 id="postings-heading">Browse job postings</h2><p>Salary columns show annual Indian rupees.</p></div>
-        <a href={`/data/${CSV_FILE}`} download className="button"><Download size={17} /> Download original CSV</a>
+        <a href={sitePath(`/data/${CSV_FILE}`)} download className="button"><Download size={17} /> Download original CSV</a>
       </div>
       {data ? <PostingTable rows={rows} filters={filters} setFilters={setFilters} data={data} total={data.rows.length}
         query={query} setQuery={setQuery} /> : <DatasetState failed={failed} retry={retry} />}

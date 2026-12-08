@@ -5,6 +5,7 @@ import { create } from "zustand";
 import type { ZodType } from "zod";
 import { compareSchema, configurationUrl, defaultCompare, defaultExplorer, explorerSchema, restoreConfiguration } from "./configuration";
 import { buildCategories, type CategoryIndex } from "./dimensions";
+import { sitePath } from "./site-path";
 import { columnNames, type DatasetFile, type Posting, type PreparedDataset } from "./source";
 
 export type Dataset = PreparedDataset & { categories: CategoryIndex };
@@ -13,7 +14,7 @@ let cachedDataset: Dataset | undefined;
 
 function loadDataset() {
   if (!datasetPromise) {
-    datasetPromise = fetch("/data/postings.json")
+    datasetPromise = fetch(sitePath("/data/postings.json"))
       .then(async (response) => {
         if (!response.ok) throw new Error("The dataset is unavailable.");
         const data: DatasetFile = await response.json();
@@ -59,7 +60,7 @@ function configurationStore<T>(schema: ZodType<T>, fallback: T, path: string, st
     if (!schema.safeParse(config).success) return;
     useStore.setState({ config, invalidUrl: false });
     try { localStorage.setItem(storageKey, JSON.stringify(config)); } catch {}
-    window.history.replaceState(null, "", configurationUrl(path, config));
+    window.history.replaceState(null, "", sitePath(configurationUrl(path, config)));
   }
 
   return function useConfiguration() {

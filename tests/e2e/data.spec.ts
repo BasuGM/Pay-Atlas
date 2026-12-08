@@ -3,9 +3,10 @@ import { readFile } from "node:fs/promises";
 import Papa from "papaparse";
 import { expect, test } from "@playwright/test";
 import { CSV_SHA256 } from "../../lib/source";
+import { sitePath } from "../../lib/site-path";
 
 test("searches, sorts, paginates and exports the raw postings", async ({ page }) => {
-  await page.goto("/data/");
+  await page.goto(sitePath("/data/"));
   await expect(page.getByText(/12,958 of 12,958 postings/)).toBeVisible();
   const table = page.getByRole("table", { name: "Fliar BI job postings" });
   await expect(table.getByRole("row")).toHaveCount(26);
@@ -40,7 +41,7 @@ test("searches, sorts, paginates and exports the raw postings", async ({ page })
 });
 
 test("downloads an unchanged original CSV and reports data quality", async ({ page }) => {
-  await page.goto("/data/");
+  await page.goto(sitePath("/data/"));
   const [download] = await Promise.all([
     page.waitForEvent("download"), page.getByRole("link", { name: "Download original CSV" }).click(),
   ]);

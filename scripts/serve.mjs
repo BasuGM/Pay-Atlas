@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../out", import.meta.url));
 const port = Number(process.env.PAYATLAS_PORT ?? 4173);
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const mime = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".woff2": "font/woff2",
@@ -19,7 +20,10 @@ createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url, "http://localhost");
-    const path = decodeURIComponent(url.pathname);
+    if (basePath && url.pathname !== basePath && !url.pathname.startsWith(`${basePath}/`)) {
+      throw new Error("Resource is outside the site base path");
+    }
+    const path = decodeURIComponent(url.pathname.slice(basePath.length));
     let file = resolve(root, "." + path);
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end();
@@ -40,4 +44,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Page not found.");
   }
-}).listen(port, "127.0.0.1", () => console.log(`PayAtlas static export is serving at http://127.0.0.1:${port}/`));
+}).listen(port, "127.0.0.1", () => console.log(`PayAtlas static export is serving at http://127.0.0.1:${port}${basePath}/`));

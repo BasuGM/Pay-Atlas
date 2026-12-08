@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import { sitePath } from "./lib/site-path";
 
-const baseURL = process.env.PAYATLAS_TEST_URL ?? "http://127.0.0.1:4173";
+const baseURL = process.env.PAYATLAS_TEST_URL ?? `http://127.0.0.1:${process.env.PAYATLAS_PORT ?? 4173}`;
 const channel = process.env.PAYATLAS_TEST_BROWSER;
 
 export default defineConfig({
@@ -15,7 +16,7 @@ export default defineConfig({
   ],
   webServer: process.env.PAYATLAS_TEST_URL ? undefined : {
     command: "npm run serve",
-    url: baseURL,
+    url: new URL(sitePath("/"), baseURL).href,
     reuseExistingServer: !process.env.CI,
     timeout: 15_000,
   },

@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { configurationUrl, defaultExplorer } from "../../lib/configuration";
+import { sitePath } from "../../lib/site-path";
 
 test("renders real data, filters by category, and matches the table with its CSV", async ({ page }) => {
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   await expect(page.getByText("12,958 of 12,958 postings")).toBeVisible();
   const figure = page.locator("figure.grapher");
   await expect(figure.getByRole("heading", { name: "Median advertised salary by role family" })).toBeVisible();
@@ -35,7 +36,7 @@ test("renders real data, filters by category, and matches the table with its CSV
 });
 
 test("supports a searchable multiselect and reset on desktop and mobile", async ({ page, isMobile }) => {
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   const filterScope = isMobile ? page.getByRole("dialog", { name: "Explorer filters" }) : page.getByRole("complementary", { name: "Explorer filters" });
   if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
   await filterScope.getByText("City", { exact: true }).click();
@@ -55,16 +56,16 @@ test("supports a searchable multiselect and reset on desktop and mobile", async 
 });
 
 test("loads shared state before preferences, restores local state and handles malformed links", async ({ page }) => {
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   await page.getByLabel("Group by").selectOption("city");
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   await expect(page.getByLabel("Group by")).toHaveValue("city");
   const shared = configurationUrl("/explore/", { ...defaultExplorer, dimension: "posted_month", chart: "line" });
-  await page.goto(shared);
+  await page.goto(sitePath(shared));
   await expect(page.getByLabel("Chart type")).toHaveValue("line");
   await page.reload();
   await expect(page.getByLabel("Group by")).toHaveValue("posted_month");
-  await page.goto("/explore/?v=1&state=broken");
+  await page.goto(sitePath("/explore/?v=1&state=broken"));
   await expect(page.getByText(/shared configuration could not be opened/i)).toBeVisible();
   await expect(page.getByLabel("Group by")).toHaveValue("role_family");
   await page.getByLabel("Metric").selectOption("postings");
@@ -72,7 +73,7 @@ test("loads shared state before preferences, restores local state and handles ma
 });
 
 test("downloads the chart image and opens it in a fullscreen dialog", async ({ page }) => {
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   const figure = page.locator("figure.grapher");
   const image = figure.getByRole("button", { name: "Download chart image" });
   await expect(image).toBeEnabled();
@@ -93,7 +94,7 @@ test("downloads the chart image and opens it in a fullscreen dialog", async ({ p
 test("renders compatible columns, scatter, continuous salary bands and box plots", async ({ page }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   const figure = page.locator("figure.grapher");
   const chartType = page.getByLabel("Chart type");
   for (const [kind, heading] of [
@@ -113,7 +114,7 @@ test("renders compatible columns, scatter, continuous salary bands and box plots
 
 test("copies the current shared configuration", async ({ page, context, baseURL }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
-  await page.goto("/explore/");
+  await page.goto(sitePath("/explore/"));
   await page.getByLabel("Group by").selectOption("industry_category");
   await page.locator("figure.grapher").getByRole("button", { name: "Copy share link" }).click();
   await expect(page.getByText("Link copied", { exact: true })).toBeVisible();
